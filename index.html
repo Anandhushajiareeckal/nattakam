@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faith Ledger - Nattakom AG Church</title>
+    <!-- Tailwind CSS for UI -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @media print {
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea { position: absolute; left: 0; top: 0; width: 100%; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 pb-12">
+
+    <!-- HEADER / ഹെഡർ -->
+    <header class="bg-blue-800 text-white shadow-md sticky top-0 z-50 no-print">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-bold tracking-wide">NATTAKOM AG CHURCH</h1>
+                <p class="text-xs text-blue-200">Faith Ledger • ഫെയ്ത്ത് ലെഡ്ജർ</p>
+            </div>
+            <div class="text-right text-xs bg-blue-900 px-3 py-1.5 rounded-lg border border-blue-700">
+                <span class="font-medium block text-red-400">V1.0 Live</span>
+                <span id="currentDate"></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 mt-6">
+        
+        <!-- DASHBOARD STATS / ഡാഷ്ബോർഡ് വിവരങ്ങൾ -->
+        <section class="grid grid-cols-3 gap-3 mb-6 no-print">
+            <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-emerald-500">
+                <p class="text-xs text-slate-500 font-medium uppercase">Income / വരവ്</p>
+                <p class="text-xl font-bold text-emerald-600 mt-1">₹<span id="statIncome">0</span></p>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-rose-500">
+                <p class="text-xs text-slate-500 font-medium uppercase">Expense / ചിലവ്</p>
+                <p class="text-xl font-bold text-rose-600 mt-1">₹<span id="statExpense">0</span></p>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-600">
+                <p class="text-xs text-slate-500 font-medium uppercase">Balance / ബാക്കി</p>
+                <p class="text-xl font-bold text-blue-700 mt-1">₹<span id="statBalance">0</span></p>
+            </div>
+        </section>
+
+        <!-- NAVIGATION TABS / നാവിഗേഷൻ -->
+        <nav class="flex gap-2 border-b border-slate-200 mb-6 overflow-x-auto pb-1 no-print">
+            <button onclick="switchTab('families')" id="tab-families" class="tab-btn px-4 py-2 text-sm font-semibold border-b-2 border-blue-800 text-blue-800 whitespace-nowrap">👨‍👩‍👧 Families / കുടുംബങ്ങൾ</button>
+            <button onclick="switchTab('collections')" id="tab-collections" class="tab-btn px-4 py-2 text-sm font-medium text-slate-600 border-b-2 border-transparent hover:text-blue-700 whitespace-nowrap">💰 Monthly / മാസവരി</button>
+            <button onclick="switchTab('offerings')" id="tab-offerings" class="tab-btn px-4 py-2 text-sm font-medium text-slate-600 border-b-2 border-transparent hover:text-blue-700 whitespace-nowrap">⛪ Offerings / കാഴ്ചകൾ</button>
+            <button onclick="switchTab('expenses')" id="tab-expenses" class="tab-btn px-4 py-2 text-sm font-medium text-slate-600 border-b-2 border-transparent hover:text-blue-700 whitespace-nowrap">🧾 Expense / ചിലവ്</button>
+            <button onclick="switchTab('reports')" id="tab-reports" class="tab-btn px-4 py-2 text-sm font-medium text-slate-600 border-b-2 border-transparent hover:text-blue-700 whitespace-nowrap">📄 Reports / റിപ്പോർട്ട്</button>
+        </nav>
+
+        <!-- FAMILIES TAB / കുടുംബങ്ങൾ -->
+        <div id="content-families" class="tab-content">
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Add Family Form -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 h-fit no-print">
+                    <h3 class="text-md font-bold text-slate-700 mb-4 border-b pb-2">Add New Family / പുതിയ കുടുംബം</h3>
+                    <form id="familyForm" onsubmit="addFamily(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Family Name / കുടുംബപ്പേര്</label>
+                            <input type="text" id="famName" required class="w-full px-3 py-2 border rounded-lg text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Breadwinner / ഗൃഹനാഥൻ/നാഥ</label>
+                            <input type="text" id="famHead" required class="w-full px-3 py-2 border rounded-lg text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Phone / ഫോൺ</label>
+                                <input type="tel" id="famPhone" required class="w-full px-3 py-2 border rounded-lg text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Members / അംഗങ്ങൾ</label>
+                                <input type="number" id="famCount" value="4" required class="w-full px-3 py-2 border rounded-lg text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Address / വിലാസം</label>
+                            <textarea id="famAddress" rows="2" class="w-full px-3 py-2 border rounded-lg text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-800 text-white text-sm font-semibold py-2 rounded-lg hover:bg-blue-900 transition shadow">Save Family / ചേർക്കുക</button>
+                    </form>
+                </div>
+                <!-- Family List -->
+                <div class="md:col-span-2 bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-md font-bold text-slate-700 mb-4 border-b pb-2 flex justify-between">
+                        <span>Family Registry / കുടുംബങ്ങൾ</span>
+                        <span id="totalFamiliesCount" class="text-xs bg-slate-100 px-2 py-1 rounded text-slate-600">Total: 0</span>
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase">
+                                    <th class="p-3">Family Details</th>
+                                    <th class="p-3">Contact</th>
+                                    <th class="p-3 text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="familyTableBody">
+                                <!-- Dynamic Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MONTHLY COLLECTIONS TAB / മാസവരി -->
+        <div id="content-collections" class="tab-content hidden">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 max-w-xl mx-auto">
+                <h3 class="text-md font-bold text-slate-700 mb-4 border-b pb-2">Monthly Giving / മാസവരി വരവ്</h3>
+                <form id="collectionForm" onsubmit="addCollection(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Select Family / കുടുംബം തിരഞ്ഞെടുക്കുക</label>
+                        <select id="collFamily" required class="w-full px-3 py-2 border rounded-lg text-sm bg-slate-50 outline-none focus:ring-2 focus:ring-blue-500"></select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tithe / ദശാംശം (₹)</label>
+                            <input type="number" id="collTithe" value="0" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Church Fund / സഭാ ഫണ്ട് (₹)</label>
+                            <input type="number" id="collFund" value="0" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Current Charge / കറന്റ് (₹)</label>
+                            <input type="number" id="collCurrent" value="0" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Other Donations / മറ്റുള്ളവ (₹)</label>
+                            <input type="number" id="collOther" value="0" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Date / തീയതി</label>
+                        <input type="date" id="collDate" required class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-600 text-white text-sm font-semibold py-2 rounded-lg hover:bg-emerald-700 transition shadow">Save Entry / രേഖപ്പെടുത്തുക</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- OFFERINGS TAB / സ്തോത്രകാഴ്ച -->
+        <div id="content-offerings" class="tab-content hidden">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 max-w-xl mx-auto">
+                <h3 class="text-md font-bold text-slate-700 mb-4 border-b pb-2">Church Offerings / പൊതുവായ കാഴ്ചകൾ</h3>
+                <form id="offeringForm" onsubmit="addOffering(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Offering Type / കാഴ്ച ഇനം</label>
+                        <select id="offType" required class="w-full px-3 py-2 border rounded-lg text-sm bg-slate-50 outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="Sunday Offering / സ്തോത്രകാഴ്ച">Sunday Offering / സ്തോത്രകാഴ്ച</option>
+                            <option value="Fasting Prayer / ഉപവാസ പ്രാർത്ഥന">Fasting Prayer / ഉപവാസ പ്രാർത്ഥന</option>
+                            <option value="Convention / കൺവെൻഷൻ">Convention / കൺവെൻഷൻ</option>
+                            <option value="Special Meeting / പ്രത്യേക മീറ്റിംഗുകൾ">Special Meeting / പ്രത്യേക മീറ്റിംഗുകൾ</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Amount / തുക (₹)</label>
+                        <input type="number" id="offAmount" required class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Date / തീയതി</label>
+                        <input type="date" id="offDate" required class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-600 text-white text-sm font-semibold py-2 rounded-lg hover:bg-emerald-700 transition shadow">Save Offering / രേഖപ്പെടുത്തുക</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- EXPENSES TAB / ചിലവുകൾ -->
+        <div id="content-expenses" class="tab-content hidden">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 max-w-xl mx-auto">
+                <h3 class="text-md font-bold text-slate-700 mb-4 border-b pb-2">Church Expenses / സഭാ ചിലവുകൾ</h3>
+                <form id="expenseForm" onsubmit="addExpense(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Expense Type / ചിലവ് ഇനം</label>
+                        <select id="expType" required class="w-full px-3 py-2 border rounded-lg text-sm bg-slate-50 outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="Pastor Support / പാസ്റ്റർ സപ്പോർട്ട്">Pastor Support / പാസ്റ്റർ സപ്പോർട്ട്</option>
+                            <option value="Electricity (EB) / കറന്റ് ബിൽ">Electricity (EB) / കറന്റ് ബിൽ</option>
+                            <option value="Sound & Maintenance / സൗണ്ട് & അറ്റകുറ്റപ്പണികൾ">Sound & Maintenance / സൗണ്ട് & അറ്റകുറ്റപ്പണികൾ</option>
+                            <option value="Charity / ചാരിറ്റി">Charity / ചാരിറ്റി</option>
+                            <option value="Miscellaneous / മറ്റു ചിലവുകൾ">Miscellaneous / മറ്റു ചിലവുകൾ</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Amount / തുക (₹)</label>
+                        <input type="number" id="expAmount" required class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Description / വിവരണം</label>
+                        <input type="text" id="expDesc" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500" placeholder="Optional details">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Date / തീയതി</label>
+                        <input type="date" id="expDate" required class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <button type="submit" class="w-full bg-rose-600 text-white text-sm font-semibold py-2 rounded-lg hover:bg-rose-700 transition shadow">Save Expense / രേഖപ്പെടുത്തുക</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- REPORTS TAB / റിപ്പോർട്ടുകൾ -->
+        <div id="content-reports" class="tab-content hidden">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex justify-between items-center mb-6 no-print">
+                    <h3 class="text-md font-bold text-slate-700">Financial Ledger Report / സഭാ കണക്കുകൾ</h3>
+                    <button onclick="window.print()" class="bg-blue-800 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow hover:bg-blue-900 flex items-center gap-1">
+                        📄 Download PDF / Print
+                    </button>
+                </div>
+
+                <!-- Printable Report Template -->
+                <div id="printArea" class="p-4 bg-white">
+                    <div class="text-center border-b-2 border-slate-800 pb-4 mb-6">
+                        <h2 class="text-2xl font-bold tracking-wide text-slate-900">NATTAKOM AG CHURCH</h2>
+                        <p class="text-xs font-medium text-slate-600 uppercase tracking-wider mt-1">Official Financial Statement / ധനകാര്യ റിപ്പോർട്ട്</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Generated on: <span class="reportGenDate"></span></p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-4 border p-4 rounded-xl mb-6 bg-slate-50">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Total Income</p>
+                            <p class="text-lg font-bold text-emerald-600">₹<span id="repIncome">0</span></p>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Total Expense</p>
+                            <p class="text-lg font-bold text-rose-600">₹<span id="repExpense">0</span></p>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Net Balance</p>
+                            <p class="text-lg font-bold text-blue-800">₹<span id="repBalance">0</span></p>
+                        </div>
+                    </div>
+
+                    <h4 class="text-sm font-bold text-slate-800 mb-2 uppercase tracking-wide border-b pb-1">All Transaction Ledger / ഇടപാടുകളുടെ വിവരങ്ങൾ</h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 border-b border-slate-300 text-slate-700 font-bold uppercase">
+                                    <th class="p-2.5">Date</th>
+                                    <th class="p-2.5">Category / Item</th>
+                                    <th class="p-2.5">Type</th>
+                                    <th class="p-2.5 text-right">Amount (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportTableBody" class="divide-y divide-slate-200">
+                                <!-- Dynamic Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="text-center text-xs text-slate-400 mt-12 border-t pt-4 no-print">
+        Faith Ledger | Nattakom AG Church | For God's Glory
+    </footer>
+
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <script>
+        // App State Engine
+        let state = {
+            families: JSON.parse(localStorage.getItem('ag_families')) || [],
+            transactions: JSON.parse(localStorage.getItem('ag_transactions')) || []
+        };
+
+        document.getElementById('currentDate').innerText = new Date().toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'});
+        document.querySelectorAll('.reportGenDate').forEach(el => el.innerText = new Date().toLocaleString('en-IN'));
+        
+        // Set default dates to inputs
+        const todayStr = new Date().toISOString().split('T')[0];
+        ['collDate', 'offDate', 'expDate'].forEach(id => document.getElementById(id).value = todayStr);
+
+        function saveState() {
+            localStorage.setItem('ag_families', JSON.stringify(state.families));
+            localStorage.setItem('ag_transactions', JSON.stringify(state.transactions));
+            renderAll();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('border-blue-800', 'text-blue-800');
+                el.classList.add('border-transparent', 'text-slate-600');
+            });
+            document.getElementById(`content-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).classList.add('border-blue-800', 'text-blue-800');
+            document.getElementById(`tab-${tabId}`).classList.remove('border-transparent', 'text-slate-600');
+        }
+
+        function addFamily(e) {
+            e.preventDefault();
+            const family = {
+                id: Date.now().toString(),
+                name: document.getElementById('famName').value.trim(),
+                head: document.getElementById('famHead').value.trim(),
+                phone: document.getElementById('famPhone').value.trim(),
+                count: document.getElementById('famCount').value,
+                address: document.getElementById('famAddress').value.trim()
+            };
+            state.families.push(family);
+            document.getElementById('familyForm').reset();
+            saveState();
+        }
+
+        function deleteFamily(id) {
+            if(confirm("ഈ കുടുംബത്തെ ഒഴിവാക്കാൻ ആഗ്രഹിക്കുന്നുണ്ടോ?")) {
+                state.families = state.families.filter(f => f.id !== id);
+                saveState();
+            }
+        }
+
+        function addCollection(e) {
+            e.preventDefault();
+            const famId = document.getElementById('collFamily').value;
+            const fam = state.families.find(f => f.id === famId);
+            const tithe = parseFloat(document.getElementById('collTithe').value) || 0;
+            const fund = parseFloat(document.getElementById('collFund').value) || 0;
+            const current = parseFloat(document.getElementById('collCurrent').value) || 0;
+            const other = parseFloat(document.getElementById('collOther').value) || 0;
+            const total = tithe + fund + current + other;
+
+            if (total <= 0) return alert("ദയവായി സാധുവായ ഒരു തുക നൽകുക.");
+
+            state.transactions.push({
+                id: Date.now().toString(),
+                date: document.getElementById('collDate').value,
+                category: `${fam.name} (${fam.head}) - Monthly Giving`,
+                type: 'Income',
+                amount: total
+            });
+            
+            document.getElementById('collectionForm').reset();
+            ['collTithe', 'collFund', 'collCurrent', 'collOther'].forEach(id => document.getElementById(id).value = '0');
+            document.getElementById('collDate').value = todayStr;
+            saveState();
+            alert("മാസവരി വിജയകരമായി രേഖപ്പെടുത്തി!");
+        }
+
+        function addOffering(e) {
+            e.preventDefault();
+            state.transactions.push({
+                id: Date.now().toString(),
+                date: document.getElementById('offDate').value,
+                category: document.getElementById('offType').value,
+                type: 'Income',
+                amount: parseFloat(document.getElementById('offAmount').value)
+            });
+            document.getElementById('offeringForm').reset();
+            document.getElementById('offDate').value = todayStr;
+            saveState();
+            alert("കാഴ്ച വിവരങ്ങൾ രേഖപ്പെടുത്തി!");
+        }
+
+        function addExpense(e) {
+            e.preventDefault();
+            const desc = document.getElementById('expDesc').value.trim();
+            state.transactions.push({
+                id: Date.now().toString(),
+                date: document.getElementById('expDate').value,
+                category: document.getElementById('expType').value + (desc ? ` (${desc})` : ''),
+                type: 'Expense',
+                amount: parseFloat(document.getElementById('expAmount').value)
+            });
+            document.getElementById('expenseForm').reset();
+            document.getElementById('expDate').value = todayStr;
+            saveState();
+            alert("ചിലവ് വിവരങ്ങൾ രേഖപ്പെടുത്തി!");
+        }
+
+        function deleteTransaction(id) {
+            if(confirm("ഈ ഇടപാട് റദ്ദാക്കാൻ ആഗ്രഹിക്കുന്നുണ്ടോ?")) {
+                state.transactions = state.transactions.filter(t => t.id !== id);
+                saveState();
+            }
+        }
+
+        function renderAll() {
+            // Dashboard Stats Calculation
+            let totalInc = 0;
+            let totalExp = 0;
+            state.transactions.forEach(t => {
+                if(t.type === 'Income') totalInc += t.amount;
+                else totalExp += t.amount;
+            });
+            const bal = totalInc - totalExp;
+
+            ['statIncome', 'repIncome'].forEach(id => document.getElementById(id).innerText = totalInc.toLocaleString('en-IN', {minimumFractionDigits: 2}));
+            ['statExpense', 'repExpense'].forEach(id => document.getElementById(id).innerText = totalExp.toLocaleString('en-IN', {minimumFractionDigits: 2}));
+            ['statBalance', 'repBalance'].forEach(id => document.getElementById(id).innerText = bal.toLocaleString('en-IN', {minimumFractionDigits: 2}));
+
+            // Families Render
+            document.getElementById('totalFamiliesCount').innerText = `Total: ${state.families.length}`;
+            const famBody = document.getElementById('familyTableBody');
+            const famSelect = document.getElementById('collFamily');
+            famBody.innerHTML = '';
+            famSelect.innerHTML = '<option value="" disabled selected>Choose / തിരഞ്ഞെടുക്കുക</option>';
+
+            if(state.families.length === 0) {
+                famBody.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-slate-400 text-xs">No families added yet. പുതിയ കുടുംബങ്ങളെ ചേർക്കുക.</td></tr>`;
+            }
+
+            state.families.forEach(f => {
+                famBody.innerHTML += `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
+                        <td class="p-3">
+                            <span class="font-bold text-slate-700 block">${f.name}</span>
+                            <span class="text-xs text-slate-500">Head: ${f.head} • Members: ${f.count}</span>
+                        </td>
+                        <td class="p-3">
+                            <span class="text-xs font-semibold text-slate-600 block">${f.phone}</span>
+                            <span class="text-[11px] text-slate-400 block max-w-[150px] truncate">${f.address || 'No Address'}</span>
+                        </td>
+                        <td class="p-3 text-center">
+                            <button onclick="deleteFamily('${f.id}')" class="text-rose-500 hover:text-rose-700 font-bold text-xs bg-rose-50 px-2 py-1 rounded">Remove</button>
+                        </td>
+                    </tr>
+                `;
+                famSelect.innerHTML += `<option value="${f.id}">${f.name} (${f.head})</option>`;
+            });
+
+            // Reports Render
+            const repBody = document.getElementById('reportTableBody');
+            repBody.innerHTML = '';
+            
+            // Sort Transactions by Date descending
+            const sortedTx = [...state.transactions].sort((a,b) => new Date(b.date) - new Date(a.date));
+
+            if(sortedTx.length === 0) {
+                repBody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400 text-xs">No transactions available. ഇടപാടുകൾ ഒന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.</td></tr>`;
+            }
+
+            sortedTx.forEach(t => {
+                const amtClass = t.type === 'Income' ? 'text-emerald-600' : 'text-rose-600';
+                const typeLabel = t.type === 'Income' ? '✅ വരവ്' : '🔺 ചിലവ്';
+                const formattedDate = new Date(t.date).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'});
+                
+                repBody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="p-2.5 font-medium text-slate-600">${formattedDate}</td>
+                        <td class="p-2.5 font-semibold text-slate-800">${t.category}</td>
+                        <td class="p-2.5 font-medium text-xs">${typeLabel}</td>
+                        <td class="p-2.5 text-right font-bold ${amtClass}">
+                            ₹${t.amount.toLocaleString('en-IN', {minimumFractionDigits: 2})}
+                            <button onclick="deleteTransaction('${t.id}')" class="no-print ml-2 text-slate-300 hover:text-rose-500 font-normal text-[10px]">✕</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Init Core
+        renderAll();
+    </script>
+</body>
+</html>
